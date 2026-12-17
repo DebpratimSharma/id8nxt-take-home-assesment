@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+body {
+  background: #f6f8fc;
+  color: #182337;
+  font:
+    14px/1.5 Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.wrap,
+main {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+header,
+section,
+label,
+button {
+  background: white;
+  border: 1px solid #dfe4ed;
+}
+header {
+  border-width: 0 0 1px;
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+.wrap {
+  height: 64px;
+}
+.logo {
+  background: #4941d6;
+  color: white;
+  border-radius: 9px;
+  padding: 7px;
+}
+main {
+  display: grid;
+  gap: 18px;
+  padding: 30px 0 50px;
+  grid-template-columns: minmax(0, 1fr);
+}
+section,
+aside {
+  border-radius: 13px;
+  padding: 20px;
+  min-width: 0;
+}
+section {
+  box-shadow: 0 2px 3px #13264904;
+}
+h1,
+h2,
+h3,
+b {
+  font-weight: 600;
+}
+h1 {
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+h3,
+small,
+details,
+thead {
+  color: #536179;
+}
+small {
+  font-size: 13px;
+}
+.metric {
+  display: block;
+  font-size: 34px;
+  letter-spacing: -1px;
+  margin: 3px 0;
+}
+button,
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 37px;
+}
+select,
+button,
+summary {
+  cursor: pointer;
+}
+select {
+  padding: 8px 3px;
+  max-width: 100%;
+}
+button:hover,
+label:hover {
+  border-color: #8887bf;
+}
+aside {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #fffaeb;
+  border: 1px solid #f4d796;
+  color: #793c0b;
+  flex-wrap: wrap;
+}
+aside div {
+  min-width: 190px;
+}
+aside p,
+details p {
+  margin: 5px 0;
+}
+aside button {
+  align-self: center;
+  border-color: #e6ceab;
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  text-align: right;
+}
+th,
+td {
+  padding: 12px 20px;
+  border-top: 1px solid #e8ebf1;
+}
+th {
+  background: #f8fafc;
+  font-weight: 500;
+  font-size: 13px;
+}
+tr > :first-child {
+  text-align: left;
+}
+tr > :last-child {
+  text-align: left;
+  width: 16%;
+}
+.link {
+  border: none;
+  padding: 0;
+  color: #4338ca;
+  font-weight: 600;
+  min-height: 24px;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.badge {
+  border-radius: 6px;
+  background: #ffefca;
+  color: #864000;
+  padding: 4px 9px;
+  font-size: 13px;
+}
+details {
+  padding: 4px;
+}
+@media (max-width: 640px) {
+  main {
+    gap: 12px;
+    padding-top: 16px;
+  }
+  section,
+  aside {
+    padding: 14px;
+  }
+  .metric {
+    font-size: 26px;
+  }
+  .wrap {
+    font-size: 14px;
+  }
+}
