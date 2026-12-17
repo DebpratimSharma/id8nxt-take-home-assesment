@@ -1,8 +1,26 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f8f7f4, #000);
+  --surface: light-dark(#fff, #000);
+  --inset: light-dark(#f3f2ee, #101010);
+  --text: light-dark(#20201e, #f5f5f5);
+  --muted: light-dark(#62625e, #b5b5b5);
+  --border: light-dark(#e3e2dd, #333);
+  --accent: light-dark(#171715, #fff);
+  --warning: light-dark(#793c0b, #ffd693);
+  --warning-border: light-dark(#f4d796, #755325);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
 body {
-  background: #f6f8fc;
-  color: #182337;
+  background: var(--page);
+  color: var(--text);
   font:
     14px/1.5 Arial,
     sans-serif;
@@ -15,10 +33,10 @@ main {
 }
 header,
 section,
-label,
+select,
 button {
-  background: white;
-  border: 1px solid #dfe4ed;
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 header {
   border-width: 0 0 1px;
@@ -26,13 +44,39 @@ header {
   letter-spacing: -0.3px;
 }
 .wrap {
-  height: 64px;
+  min-height: 64px;
 }
-.logo {
-  background: #4941d6;
-  color: white;
-  border-radius: 9px;
-  padding: 7px;
+.report-date {
+  margin-left: auto;
+}
+.theme-toggle {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--inset);
+  border: 1px solid var(--border);
+}
+.theme-toggle button {
+  width: 34px;
+  min-height: 32px;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+}
+.theme-toggle button:hover {
+  color: var(--accent);
+}
+.theme-toggle button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--surface);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 main {
   display: grid;
@@ -47,10 +91,11 @@ aside {
   min-width: 0;
 }
 section {
-  box-shadow: 0 2px 3px #13264904;
+  box-shadow: 0 2px 3px #00000004;
 }
 h1,
 h2,
+.report-date,
 h3,
 b {
   font-weight: 600;
@@ -67,7 +112,7 @@ h3,
 small,
 details,
 thead {
-  color: #536179;
+  color: var(--muted);
 }
 small {
   font-size: 13px;
@@ -79,7 +124,7 @@ small {
   margin: 3px 0;
 }
 button,
-label {
+select {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -87,28 +132,105 @@ label {
   padding: 0 12px;
   font-size: 13px;
   font-weight: 500;
-  min-height: 37px;
+  min-height: 38px;
 }
 select,
 button,
 summary {
   cursor: pointer;
 }
-select {
-  padding: 8px 3px;
-  max-width: 100%;
+.filters {
+  display: grid;
+  grid-template-columns: 158px 148px 38px;
+  gap: 8px;
+}
+.filters button {
+  justify-content: center;
+  padding: 0;
+}
+.dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 120px;
+}
+.dropdown > svg,
+.dropdown::after {
+  position: absolute;
+  pointer-events: none;
+  color: var(--muted);
+}
+.dropdown > svg {
+  left: 12px;
+}
+.dropdown::after {
+  content: "";
+  right: 15px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.dropdown select {
+  appearance: none;
+  width: 100%;
+  padding-right: 34px;
+  color: var(--text);
+}
+.dropdown > svg + select {
+  padding-left: 36px;
+}
+.dropdown select:focus-visible {
+  outline-offset: -2px;
+}
+option {
+  color: var(--text);
+  background: var(--surface);
 }
 button:hover,
-label:hover {
-  border-color: #8887bf;
+select:hover {
+  border-color: var(--muted);
+}
+/* Keep the native picker on browsers without customizable selects. */
+@supports (appearance: base-select) {
+  .dropdown select,
+  .dropdown select::picker(select) {
+    appearance: base-select;
+  }
+  .dropdown select::picker-icon,
+  .dropdown option::checkmark {
+    display: none;
+  }
+  .dropdown select::picker(select) {
+    margin-block: 5px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 6px 18px #0002;
+  }
+  .dropdown option {
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .dropdown option:hover,
+  .dropdown option:focus-visible {
+    background: var(--inset);
+  }
+  .dropdown option:checked {
+    background: var(--accent);
+    color: var(--surface);
+  }
 }
 aside {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  background: #fffaeb;
-  border: 1px solid #f4d796;
-  color: #793c0b;
+  background: light-dark(#fffcf5, #000);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
   flex-wrap: wrap;
 }
 aside div {
@@ -120,7 +242,10 @@ details p {
 }
 aside button {
   align-self: center;
-  border-color: #e6ceab;
+  border-color: var(--warning-border);
+}
+.attention {
+  color: light-dark(#92400e, #ffc46b);
 }
 table {
   width: 100%;
@@ -130,10 +255,10 @@ table {
 th,
 td {
   padding: 12px 20px;
-  border-top: 1px solid #e8ebf1;
+  border-top: 1px solid var(--border);
 }
 th {
-  background: #f8fafc;
+  background: var(--inset);
   font-weight: 500;
   font-size: 13px;
 }
@@ -147,7 +272,7 @@ tr > :last-child {
 .link {
   border: none;
   padding: 0;
-  color: #4338ca;
+  color: var(--accent);
   font-weight: 600;
   min-height: 24px;
 }
@@ -156,8 +281,8 @@ tr > :last-child {
 }
 .badge {
   border-radius: 6px;
-  background: #ffefca;
-  color: #864000;
+  background: light-dark(#fff4db, #241a09);
+  color: var(--warning);
   padding: 4px 9px;
   font-size: 13px;
 }
@@ -178,5 +303,38 @@ details {
   }
   .wrap {
     font-size: 14px;
+  }
+}
+@media (max-width: 500px) {
+  .filters {
+    width: 100%;
+    grid-template-columns: 1fr 1fr 38px;
+  }
+  .filters .dropdown > svg {
+    display: none;
+  }
+  .filters .dropdown select {
+    padding-left: 10px;
+  }
+  .wrap {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 10px 0;
+  }
+  .theme-toggle {
+    margin-left: auto;
+  }
+  .report-date {
+    order: 1;
+    width: 100%;
+    margin-left: 0;
+  }
+}
+@media (max-width: 335px) {
+  .filters {
+    grid-template-columns: 1fr 38px;
+  }
+  .filters .dropdown:first-child {
+    grid-column: 1 / -1;
   }
 }

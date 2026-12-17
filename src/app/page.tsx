@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  Activity,
   ArrowRight,
   TriangleAlert,
   CalendarDays,
@@ -13,6 +12,7 @@ import {
 import { dashboard } from "../lib/metrics";
 import type { UsageResponse } from "../lib/validation";
 import Trend from "./trend";
+import ThemeToggle from "./theme-toggle";
 
 const number = (n: number) => n.toLocaleString("en-US");
 const rate = (n: number | null) => (n === null ? "—" : n.toFixed(2) + "%");
@@ -51,7 +51,7 @@ export default function Home() {
     return (
       <main role="status">
         Loading service overview…
-        <div className="mt-6 h-44 rounded-xl bg-slate-200 motion-safe:animate-pulse" />
+        <div className="mt-6 h-44 rounded-xl bg-(--border) motion-safe:animate-pulse" />
       </main>
     );
   return <Overview data={data} />;
@@ -87,20 +87,18 @@ function Overview({ data }: { data: UsageResponse }) {
     <>
       <header>
         <div className="wrap flex items-center gap-3">
-          <span className="logo">
-            <Activity size={21} />
-          </span>
-          <strong>Operations</strong>
-          <span className="ml-auto text-xs text-slate-600">
+          <strong>Operations Dashboard</strong>
+          <span className="report-date text-xs">
             Data through {day(end)}, {end.slice(0, 4)}
           </span>
+          <ThemeToggle />
         </div>
       </header>
       <main>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1>Service overview</h1>
-          <div className="flex flex-wrap gap-2">
-            <label>
+          <div className="filters">
+            <label className="dropdown">
               <Layers3 size={16} />
               <select
                 aria-label="Service"
@@ -113,7 +111,7 @@ function Overview({ data }: { data: UsageResponse }) {
                 ))}
               </select>
             </label>
-            <label>
+            <label className="dropdown">
               <CalendarDays size={16} />
               <select
                 aria-label="Date range"
@@ -156,7 +154,7 @@ function Overview({ data }: { data: UsageResponse }) {
                   <strong
                     className={
                       "metric " +
-                      (i === 2 && flagged.length ? "text-amber-800" : "")
+                      (i === 2 && flagged.length ? "attention" : "")
                     }
                   >
                     {value}

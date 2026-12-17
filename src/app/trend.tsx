@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
-  Area,
-  AreaChart,
+  Line,
+  LineChart,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -39,7 +39,7 @@ export default function Trend({
     <section>
       <div className="flex items-center justify-between gap-2 mb-5">
         <h2>Daily trend</h2>
-        <label>
+        <label className="dropdown">
           <select
             aria-label="Chart metric"
             value={key}
@@ -53,19 +53,14 @@ export default function Trend({
       </div>
       <div className="h-52 text-xs">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={points} margin={{ right: 22, top: 8, bottom: 4 }}>
-            <defs>
-              <linearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.17} />
-                <stop offset="100%" stopColor="#4f46e5" stopOpacity={0.01} />
-              </linearGradient>
-            </defs>
+          <LineChart data={points} margin={{ right: 22, top: 8, bottom: 4 }}>
             <CartesianGrid
-              stroke="#e6eaf2"
+              stroke="var(--border)"
               vertical={false}
               strokeDasharray="4 4"
             />
             <XAxis
+              stroke="var(--muted)"
               dataKey="date"
               tickLine={false}
               axisLine={false}
@@ -73,6 +68,7 @@ export default function Trend({
               minTickGap={22}
             />
             <YAxis
+              stroke="var(--muted)"
               tickLine={false}
               axisLine={false}
               tickFormatter={(v) =>
@@ -82,18 +78,25 @@ export default function Trend({
                 }).format(v) + unit
               }
             />
-            <Tooltip />
-            <Area
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "var(--surface)",
+                borderColor: "var(--border)",
+                borderRadius: 8,
+              }}
+              itemStyle={{ color: "var(--accent)" }}
+              cursor={{ stroke: "var(--muted)" }}
+            />
+            <Line
               dataKey={key}
               name={name}
               unit={unit}
-              stroke="#4f46e5"
+              stroke="var(--accent)"
               strokeWidth={2.5}
-              fill="url(#fade)"
-              dot={{ r: 3, fill: "white" }}
+              dot={{ r: 3, fill: "var(--surface)" }}
               isAnimationActive={false}
             />
-          </AreaChart>
+          </LineChart>
         </ResponsiveContainer>
       </div>
     </section>

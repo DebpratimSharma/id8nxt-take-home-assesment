@@ -8,6 +8,8 @@ Use Node.js 24 and npm. Install dependencies with `npm ci`, then run `npm run de
 
 Run `npm test` for Vitest, `npm run lint` for ESLint and `npm run build` followed by `npm start` for production.
 
+The dashboard follows your device theme by default. Select the sun or moon in the header to save a light or dark override in this browser's local storage. Select the monitor to clear the override and follow the device again.
+
 ## Dashboard preview
 
 | October 24–30 | Observed value |
