@@ -54,30 +54,50 @@ export function assess(now: Summary, before: Summary) {
   return { errorsUp, slower, status };
 }
 
-export function dashboard(data: UsageResponse, service: string, days: number) {
-  const dates = data.dates.slice(-days);
-  const services = data.services.filter((s) => !service || s === service);
+export type Period = number | { from: string; to: string };
+
+export function dashboard(
+  data: UsageResponse,
+  service: string,
+  period: Period,
+  search = "",
+) {
+  const dates =
+    typeof period === "number"
+      ? data.dates.slice(-period)
+      : data.dates.filter((date) => date >= period.from && date <= period.to);
+  const query = search.trim().toLowerCase();
+  const services = data.services.filter((s) =>
+    service ? s === service : s.includes(query),
+  );
+  const single = services.length === 1;
+  // Anchor comparisons to the selected end date, never to future reports.
+  const historyDates = data.dates.filter(
+    (date) => date <= dates[dates.length - 1],
+  );
+  const currentWeek = historyDates.slice(-7);
+  const priorWeek = historyDates.slice(-14, -7);
   const rows = data.records.filter(
     (r) => services.includes(r.service) && dates.includes(r.date),
   );
   const trend = dates.map((date) => {
     const daily = summarize(rows.filter((r) => r.date === date));
-    const complete = daily.count === services.length;
+    const complete = services.length > 0 && daily.count === services.length;
     return {
       date,
       rate: complete ? daily.rate : null,
       requests: complete ? daily.requests : null,
-      p95: service ? daily.p95 : null,
+      p95: single ? daily.p95 : null,
     };
   });
   const breakdown = services
     .map((name) => {
       const history = data.records.filter((r) => r.service === name);
-      const period = (dates: string[]) =>
+      const forDates = (dates: string[]) =>
         summarize(history.filter((r) => dates.includes(r.date)));
-      const now = period(data.dates.slice(-7));
-      const before = period(data.dates.slice(-14, -7));
-      return { name, ...period(dates), now, before, ...assess(now, before) };
+      const now = forDates(currentWeek);
+      const before = forDates(priorWeek);
+      return { name, ...forDates(dates), now, before, ...assess(now, before) };
     })
     .sort(
       (a, b) =>
@@ -88,6 +108,9 @@ export function dashboard(data: UsageResponse, service: string, days: number) {
   const assessed = breakdown.filter((r) => r.status !== "Limited data").length;
   return {
     dates,
+    currentWeek,
+    priorWeek,
+    single,
     trend,
     breakdown,
     flagged,

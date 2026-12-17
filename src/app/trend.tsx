@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   Line,
   LineChart,
@@ -15,14 +14,18 @@ type Point = {
   requests: number | null;
   p95: number | null;
 };
+export type ChartMetric = "rate" | "requests" | "p95";
 export default function Trend({
   rows,
   single,
+  metric: key,
+  onMetricChange,
 }: {
   rows: Point[];
   single: boolean;
+  metric: ChartMetric;
+  onMetricChange: (metric: ChartMetric) => void;
 }) {
-  const [key, change] = useState("rate");
   const unit = key === "rate" ? "%" : key === "p95" ? " ms" : "";
   const name =
     key === "rate" ? "Error rate" : key === "p95" ? "Daily p95" : "Requests";
@@ -43,7 +46,7 @@ export default function Trend({
           <select
             aria-label="Chart metric"
             value={key}
-            onChange={(e) => change(e.target.value)}
+            onChange={(e) => onMetricChange(e.target.value as ChartMetric)}
           >
             <option value="rate">Error rate</option>
             <option value="requests">Requests</option>
@@ -52,52 +55,58 @@ export default function Trend({
         </label>
       </div>
       <div className="h-52 text-xs">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={points} margin={{ right: 22, top: 8, bottom: 4 }}>
-            <CartesianGrid
-              stroke="var(--border)"
-              vertical={false}
-              strokeDasharray="4 4"
-            />
-            <XAxis
-              stroke="var(--muted)"
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={10}
-              minTickGap={22}
-            />
-            <YAxis
-              stroke="var(--muted)"
-              tickLine={false}
-              axisLine={false}
-              tickFormatter={(v) =>
-                Intl.NumberFormat("en-US", {
-                  notation: "compact",
-                  maximumFractionDigits: 2,
-                }).format(v) + unit
-              }
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "var(--surface)",
-                borderColor: "var(--border)",
-                borderRadius: 8,
-              }}
-              itemStyle={{ color: "var(--accent)" }}
-              cursor={{ stroke: "var(--muted)" }}
-            />
-            <Line
-              dataKey={key}
-              name={name}
-              unit={unit}
-              stroke="var(--accent)"
-              strokeWidth={2.5}
-              dot={{ r: 3, fill: "var(--surface)" }}
-              isAnimationActive={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+        {points.every((point) => point[key] === null) ? (
+          <p role="status" className="grid h-full place-items-center text-sm">
+            No complete daily measurements for this metric.
+          </p>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={points} margin={{ right: 22, top: 8, bottom: 4 }}>
+              <CartesianGrid
+                stroke="var(--border)"
+                vertical={false}
+                strokeDasharray="4 4"
+              />
+              <XAxis
+                stroke="var(--muted)"
+                dataKey="date"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={10}
+                minTickGap={22}
+              />
+              <YAxis
+                stroke="var(--muted)"
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(v) =>
+                  Intl.NumberFormat("en-US", {
+                    notation: "compact",
+                    maximumFractionDigits: 2,
+                  }).format(v) + unit
+                }
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                  borderRadius: 8,
+                }}
+                itemStyle={{ color: "var(--accent)" }}
+                cursor={{ stroke: "var(--muted)" }}
+              />
+              <Line
+                dataKey={key}
+                name={name}
+                unit={unit}
+                stroke="var(--accent)"
+                strokeWidth={2.5}
+                dot={{ r: 3, fill: "var(--surface)" }}
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        )}
       </div>
     </section>
   );

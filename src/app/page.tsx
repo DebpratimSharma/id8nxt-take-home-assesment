@@ -1,17 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  TriangleAlert,
-  CalendarDays,
-  Layers3,
-  Info,
-  RotateCcw,
-} from "lucide-react";
+import { ArrowRight, TriangleAlert, Info } from "lucide-react";
+import DashboardFilters, { defaults, type Filters } from "./filters";
 import { dashboard } from "../lib/metrics";
 import type { UsageResponse } from "../lib/validation";
-import Trend from "./trend";
+import Trend, { type ChartMetric } from "./trend";
 import ThemeToggle from "./theme-toggle";
 
 const number = (n: number) => n.toLocaleString("en-US");
@@ -58,11 +52,40 @@ export default function Home() {
 }
 
 function Overview({ data }: { data: UsageResponse }) {
-  const [service, select] = useState("");
-  const [days, setDays] = useState(7);
-  const { total, dates, expected, trend, breakdown, flagged, assessed } =
-    dashboard(data, service, days);
-  const end = dates[dates.length - 1];
+  const [filters, setFilters] = useState(defaults);
+  const [metric, setMetric] = useState<ChartMetric>("rate");
+  const { service, search, period } = filters;
+  const {
+    total,
+    dates,
+    expected,
+    trend,
+    breakdown,
+    flagged,
+    assessed,
+    currentWeek,
+    priorWeek,
+    single,
+  } = dashboard(data, service, period, search);
+  const end = data.dates[data.dates.length - 1];
+  const invalid =
+    typeof period !== "number" &&
+    (!period.from ||
+      !period.to ||
+      period.from < data.dates[0] ||
+      period.to > end ||
+      period.from > period.to);
+  function update(next: Filters) {
+    if (next.service !== service || next.search !== search) setMetric("rate");
+    setFilters(next);
+  }
+  function select(name: string) {
+    update({ ...filters, service: name, search: "" });
+  }
+  function reset() {
+    setFilters(defaults);
+    setMetric("rate");
+  }
   const range = (list: string[]) =>
     list.length
       ? day(list[0]) + " – " + day(list[list.length - 1])
@@ -73,14 +96,18 @@ function Overview({ data }: { data: UsageResponse }) {
     [
       "Total errors",
       number(total.errors),
-      service || !total.errors
+      single || !total.errors
         ? range(dates)
         : ((100 * top.errors) / total.errors).toFixed(1) + "% from " + top.name,
     ],
     [
       "Requires attention",
       assessed ? String(flagged.length) : "—",
-      assessed + " of " + breakdown.length + " assessed · last 7 days",
+      assessed +
+        " of " +
+        breakdown.length +
+        " assessed · " +
+        range(currentWeek),
     ],
   ];
   return (
@@ -97,53 +124,32 @@ function Overview({ data }: { data: UsageResponse }) {
       <main>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1>Service overview</h1>
-          <div className="filters">
-            <label className="dropdown">
-              <Layers3 size={16} />
-              <select
-                aria-label="Service"
-                value={service}
-                onChange={(e) => select(e.target.value)}
-              >
-                <option value="">All services</option>
-                {data.services.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label className="dropdown">
-              <CalendarDays size={16} />
-              <select
-                aria-label="Date range"
-                value={days}
-                onChange={(e) => setDays(Number(e.target.value))}
-              >
-                <option value={7}>Last 7 days</option>
-                <option value={14}>Last 14 days</option>
-                <option value={30}>All 30 days</option>
-              </select>
-            </label>
-            <button
-              title="Reset filters"
-              aria-label="Reset filters"
-              onClick={() => {
-                select("");
-                setDays(7);
-              }}
-            >
-              <RotateCcw size={16} />
-            </button>
-          </div>
+          <DashboardFilters
+            filters={filters}
+            services={data.services}
+            dates={data.dates}
+            onChange={update}
+            onReset={reset}
+          />
         </div>
-        {total.count < expected && (
+        {!invalid && total.count > 0 && total.count < expected && (
           <p role="status">
             Partial coverage · {total.count} of {expected} reports. Totals
             include observed data only.
           </p>
         )}
-        {!total.count ? (
-          <section>
-            No matching reports. Reset filters to see all services.
+        {invalid ? (
+          <section role="alert">
+            Choose a start and end date in order within {range(data.dates)}.
+          </section>
+        ) : !total.count ? (
+          <section role="status">
+            {breakdown.length
+              ? "No reports for this selection."
+              : "No matching services."}{" "}
+            <button className="link" onClick={reset}>
+              Reset filters
+            </button>
           </section>
         ) : (
           <>
@@ -153,8 +159,7 @@ function Overview({ data }: { data: UsageResponse }) {
                   <h3>{title}</h3>
                   <strong
                     className={
-                      "metric " +
-                      (i === 2 && flagged.length ? "attention" : "")
+                      "metric " + (i === 2 && flagged.length ? "attention" : "")
                     }
                   >
                     {value}
@@ -183,11 +188,10 @@ function Overview({ data }: { data: UsageResponse }) {
                     )}
                   </p>
                   <small>
-                    {range(data.dates.slice(-7))} compared with{" "}
-                    {range(data.dates.slice(-14, -7))}
+                    {range(currentWeek)} compared with {range(priorWeek)}
                   </small>
                 </div>
-                {!service && (
+                {!single && (
                   <button onClick={() => select(r.name)}>
                     View {r.name} <ArrowRight size={15} />
                   </button>
@@ -198,10 +202,15 @@ function Overview({ data }: { data: UsageResponse }) {
               <p>
                 {assessed
                   ? "No deterioration detected in assessed services."
-                  : "Insufficient history for comparison."}
+                  : "Insufficient data for a seven-day comparison."}
               </p>
             )}
-            <Trend key={service} rows={trend} single={!!service} />
+            <Trend
+              rows={trend}
+              single={single}
+              metric={metric}
+              onMetricChange={setMetric}
+            />
             <section className="!p-0 overflow-hidden">
               <h2 className="px-5 py-4">Service breakdown</h2>
               <div className="overflow-x-auto">
@@ -231,8 +240,8 @@ function Overview({ data }: { data: UsageResponse }) {
                             {r.name}
                           </button>
                         </td>
-                        <td>{number(r.requests)}</td>
-                        <td>{number(r.errors)}</td>
+                        <td>{r.count ? number(r.requests) : "—"}</td>
+                        <td>{r.count ? number(r.errors) : "—"}</td>
                         <td>{rate(r.rate)}</td>
                         <td>
                           {ms(r.p95)}
@@ -258,6 +267,30 @@ function Overview({ data }: { data: UsageResponse }) {
             </section>
           </>
         )}
+        <details>
+          <summary>How to read the metrics</summary>
+          <p>
+            Error rate is total errors divided by total requests, shown as a
+            percentage. Totals include only reported days. The chart leaves gaps
+            for incomplete days.
+          </p>
+          <p>
+            Daily p95 is the latency in milliseconds at or below which 95% of
+            requests completed. The table shows the median of those daily values
+            for each service.
+          </p>
+          <p>
+            Requires attention counts services with a 50% or greater increase in
+            error rate or median daily p95. The rise must also reach 0.5
+            percentage points or 100 ms respectively.
+          </p>
+          <p>
+            The review compares seven days ending on the selected end date with
+            the preceding week, even for a shorter display range. Missing daily
+            reports limit comparisons. These rules flag changes for
+            investigation, not outages.
+          </p>
+        </details>
         <details>
           <summary>
             <Info size={16} className="inline mr-2" />

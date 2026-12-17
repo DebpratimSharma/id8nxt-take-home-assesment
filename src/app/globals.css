@@ -33,6 +33,7 @@ main {
 }
 header,
 section,
+input,
 select,
 button {
   background: var(--surface);
@@ -123,6 +124,7 @@ small {
   letter-spacing: -1px;
   margin: 3px 0;
 }
+input,
 button,
 select {
   display: inline-flex;
@@ -141,8 +143,41 @@ summary {
 }
 .filters {
   display: grid;
-  grid-template-columns: 158px 148px 38px;
+  grid-template-columns: 180px 158px 148px 38px;
   gap: 8px;
+}
+.service-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.service-search svg {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+  color: var(--muted);
+}
+.service-search input {
+  padding-left: 36px;
+}
+input {
+  width: 100%;
+  min-width: 0;
+}
+input::placeholder {
+  color: var(--muted);
+}
+.date-fields {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 12px;
+}
+.date-fields label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
 }
 .filters button {
   justify-content: center;
@@ -305,10 +340,17 @@ details {
     font-size: 14px;
   }
 }
-@media (max-width: 500px) {
+@media (max-width: 610px) {
   .filters {
     width: 100%;
     grid-template-columns: 1fr 1fr 38px;
+  }
+  .service-search {
+    grid-column: 1 / -1;
+  }
+  .date-fields label {
+    flex: 1;
+    min-width: 135px;
   }
   .filters .dropdown > svg {
     display: none;
@@ -316,6 +358,8 @@ details {
   .filters .dropdown select {
     padding-left: 10px;
   }
+}
+@media (max-width: 500px) {
   .wrap {
     flex-wrap: wrap;
     row-gap: 4px;
@@ -334,7 +378,7 @@ details {
   .filters {
     grid-template-columns: 1fr 38px;
   }
-  .filters .dropdown:first-child {
+  .filters .service-search + .dropdown {
     grid-column: 1 / -1;
   }
 }
